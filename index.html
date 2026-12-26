@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Raycc · Compiler playground</title>
+  <link rel="icon" href="./playground/ray.svg">
+  <link rel="stylesheet" href="./playground/style.css">
+  <script type="module" src="./playground/app.js"></script>
+</head>
+<body>
+  <svg xmlns="http://www.w3.org/2000/svg" style="display:none">
+    <symbol id="book" viewBox="0 0 24 24"><path d="M12 6Q8 3 2 5v15q6-2 10 1 4-3 10-1V5q-6-2-10 1v15"/></symbol>
+    <symbol id="copy-icon" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v9a1 1 0 0 0 1 1h1"/></symbol>
+    <symbol id="down" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></symbol>
+    <symbol id="reset-icon" viewBox="0 0 24 24"><path d="M4 4v6h6M4 10a8.4 8.4 0 1 1 1 7"/></symbol>
+  </svg>
+  <header><div class="wrap">
+    <div class="brand"><img src="./playground/ray.svg" alt="" width="34" height="34">Raycc</div>
+    <h1>Compiler playground</h1>
+    <button id="guide"><svg><use href="#book"/></svg>Language guide</button>
+  </div></header>
+  <main class="wrap">
+    <section class="toolbar" aria-label="Compiler controls">
+      <label class="picker">
+        <svg viewBox="0 0 24 24"><path d="M5 3h10l4 4v14H5zM14 3v5h5M8 12h8m-8 4h5"/></svg>
+        <select id="files" aria-label="Example program">
+          <option>fibonacci.c</option><option>gcd.cpp</option>
+          <option>factorial.cpp</option><option>prime.c</option>
+        </select>
+        <svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
+      </label>
+      <label class="optimization"><input id="opt" type="checkbox" checked>Constant folding</label>
+      <button id="run"><svg viewBox="0 0 24 24"><path d="M5 3v18l15-9z" fill="currentColor"/></svg>Run<kbd>Ctrl ↵</kbd></button>
+    </section>
+    <div class="workbench">
+      <section class="pane source">
+        <div class="bar">
+          <svg class="brackets" viewBox="0 0 24 24"><path d="m7 7-5 5 5 5m10-10 5 5-5 5m-3-14-4 18"/></svg>
+          <h2>Source</h2>
+          <button id="reset" aria-label="Reset example" title="Reset example"><svg><use href="#reset-icon"/></svg></button>
+          <button id="copySource" aria-label="Copy source" title="Copy source"><svg><use href="#copy-icon"/></svg></button>
+        </div>
+        <div class="editor">
+          <pre id="highlight" aria-hidden="true"></pre>
+          <textarea spellcheck="false" wrap="off" autocorrect="off" autocapitalize="off" id="source" aria-label="Source editor"></textarea>
+        </div>
+        <div class="foot"><span id="language">C subset</span><span id="position"></span></div>
+      </section>
+      <section class="pane output">
+        <div class="bar">
+          <button id="wat" aria-pressed="true">WebAssembly</button>
+          <button id="hex" aria-pressed="false">Hex</button>
+          <button id="copyOutput" title="Copy output" aria-label="Copy output"><svg><use href="#copy-icon"/></svg></button>
+        </div>
+        <pre id="listing" tabindex="0" aria-label="Generated code"></pre>
+        <div class="foot"><span id="format">WAT</span><span id="length"></span></div>
+      </section>
+    </div>
+    <section class="result" aria-label="Execution result">
+      <div class="status" role="status">
+        <div class="signal"><svg viewBox="0 0 24 24"><path id="mark" d="M4 12l5 5L20 6"/></svg></div>
+        <div><span id="state">Loading</span><strong id="value">—</strong></div>
+      </div>
+      <div class="metric"><span>Compile time</span><strong id="time">—</strong></div>
+      <div class="metric"><span>Module size</span><strong id="size">—</strong></div>
+      <button id="save" title="Download .wasm" aria-label="Download .wasm" disabled><svg><use href="#down"/></svg>Download .wasm</button>
+    </section>
+    <pre id="error" role="alert" hidden></pre>
+    <footer><span>Raycc v0.1.0</span><span>Runs locally in your browser</span></footer>
+  </main>
+  <dialog>
+    <div class="bar"><h2>Language guide</h2><button id="close" aria-label="Close guide">×</button></div>
+    <article>
+      <p>Raycc compiles a small integer subset of C and C++ directly to WebAssembly. Press <b>Ctrl + Enter</b> or <b>⌘ + Enter</b> to run your program.</p>
+      <pre>int square(int n) {
+    return n * n;
+}
+
+int main() {
+    return square(7);
+}</pre>
+      <h3>Supported syntax</h3>
+      <ul>
+        <li>Define functions before calling them. Recursion works. The result is the signed integer returned by <code>main()</code>.</li>
+        <li>Initialize each local with <code>int</code> or <code>auto</code>. Add <code>const</code> for a read-only value.</li>
+        <li>Use <code>if</code>, <code>else</code>, <code>while</code> and three-part <code>for</code> loops. Assignment, <code>i++</code> and <code>i--</code> are statements.</li>
+        <li>Arithmetic, comparisons, <code>&amp;&amp;</code>, <code>||</code> and <code>!</code> use 32-bit integer values.</li>
+      </ul>
+      <h3>Limits</h3>
+      <p>No headers, printing, strings, pointers, arrays or classes. Constant folding evaluates literal expressions during compilation. Runs stop after two seconds.</p>
+      <p>An independent project inspired by <a href="https://rysana.com/ftlc" target="_blank" rel="noopener">Rysana’s FTLC</a>.</p>
+    </article>
+  </dialog>
+</body>
+</html>
