@@ -1,4 +1,4 @@
-# <img src="playground/ray.svg" width="36" alt=""> Raycc
+# <img src="playground/ray.svg" width="36" alt=""> FTLC
 
 A small, dependency-free compiler for integer programs written in a subset of C and C++. Raycc emits standalone WebAssembly directly from source. The same JavaScript compiler powers a terminal tool and a browser playground.
 
